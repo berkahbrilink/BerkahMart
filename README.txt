@@ -1,14 +1,14 @@
-BERKAH MART — RESPONSIVE REDESIGN
+BERKAH MART v0.4.0 — RESPONSIVE UPDATE
 
 Isi paket:
-- index.html: aplikasi dengan pembaruan tampilan responsif.
-- logo-berkah-mart-sidebar.png: logo BERKAH MART berdasarkan gambar asli, latar putih luar dibuat transparan dan garis navy diberi outline putih tipis agar terbaca di sidebar navy.
+- index.html: aplikasi dengan layout responsive untuk HP, tablet portrait/landscape, laptop, dan desktop.
+- berkah-mart-logo-original-transparent.png: logo BERKAH MART dari file asli yang latar luarnya dibuat transparan untuk sidebar navy.
 
 Pemasangan GitHub Pages:
-1. Buat cadangan index.html lama.
-2. Upload/ganti index.html di root repository dengan file ini.
-3. Upload logo-berkah-mart-sidebar.png di root repository.
-4. Commit changes.
-5. Buka website dengan hard refresh (Ctrl+Shift+R pada komputer; di Android muat ulang dan bila perlu hapus cache situs).
+1. Cadangkan index.html lama.
+2. Upload index.html dan berkah-mart-logo-original-transparent.png ke root repository.
+3. Commit changes.
+4. Refresh situs dengan hard reload / hapus cache jika tampilan lama masih tersimpan.
 
-Catatan: Paket ini mempertahankan kode aplikasi yang menjadi dasar redesign sebelumnya dan mengubah CSS/layout responsif serta referensi logo. Uji transaksi, penyimpanan, barcode/kamera, dan cetak struk di perangkat toko sebelum operasional.
+Versi UI: 0.4.0. Pembaruan ini tidak mengubah skema penyimpanan localStorage.
+Catatan: lakukan uji transaksi dan backup sebelum dipakai operasional.
