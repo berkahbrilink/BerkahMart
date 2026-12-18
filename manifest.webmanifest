@@ -1,1 +1,10 @@
-{"name":"BERKAH MART","short_name":"BERKAH MART","start_url":"./index.html","display":"standalone","background_color":"#f5f8fd","theme_color":"#06469b","description":"Aplikasi kasir offline BERKAH MART"}
+{
+  "name": "BERKAH MART",
+  "short_name": "BERKAH MART",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f8fd",
+  "theme_color": "#06469b",
+  "description": "Aplikasi kasir offline BERKAH MART",
+  "icons": []
+}
