@@ -1,15 +1,14 @@
-BERKAH MART — Redesign berdasarkan gambar referensi
+BERKAH MART — RESPONSIVE REDESIGN
 
-Isi:
-- index.html: aplikasi dengan pembaruan tata letak kasir dan logo tertanam.
-- logo-berkah-mart-sidebar.png: logo dari file asli pengguna, dengan latar utama transparan dan teks disesuaikan agar kontras pada sidebar navy.
+Isi paket:
+- index.html: aplikasi dengan pembaruan tampilan responsif.
+- logo-berkah-mart-sidebar.png: logo BERKAH MART berdasarkan gambar asli, latar putih luar dibuat transparan dan garis navy diberi outline putih tipis agar terbaca di sidebar navy.
 
-Pemasangan:
-1. Unduh dan ekstrak ZIP.
-2. Backup repository GitHub saat ini.
-3. Ganti index.html di root repository dengan index.html dari ZIP.
-4. Commit changes ke branch main.
-5. Jangan hapus manifest, icon, atau file lain yang sudah ada di repository.
-6. Refresh website setelah GitHub Pages selesai menerbitkan.
+Pemasangan GitHub Pages:
+1. Buat cadangan index.html lama.
+2. Upload/ganti index.html di root repository dengan file ini.
+3. Upload logo-berkah-mart-sidebar.png di root repository.
+4. Commit changes.
+5. Buka website dengan hard refresh (Ctrl+Shift+R pada komputer; di Android muat ulang dan bila perlu hapus cache situs).
 
-Perubahan ini berfokus pada desain dan CSS; struktur fitur serta logika aplikasi yang ada dipertahankan. Produk masih memakai ikon/emoji yang sudah ada di data aplikasi, bukan foto produk baru.
+Catatan: Paket ini mempertahankan kode aplikasi yang menjadi dasar redesign sebelumnya dan mengubah CSS/layout responsif serta referensi logo. Uji transaksi, penyimpanan, barcode/kamera, dan cetak struk di perangkat toko sebelum operasional.
