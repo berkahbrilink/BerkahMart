@@ -1,9 +1,6 @@
-BERKAH MART v0.9.24 — CENTRAL UNIT MASTER
+BERKAH MART v0.9.25 — PRODUCT IMAGE DISPLAY FIX
 
-- Product base-unit choices now come only from Pengaturan > Kelola Satuan; no automatic 'pcs' or old product unit is injected into the selectable list.
-- Package-unit choices now come only from the same registered unit master, filtered to packaging names (Box/Dus/Karton/Pack/Pak/Slop/Renteng/Ikat/Lusin/Gross).
-- Save validation requires the base unit to be registered and non-package, and package rules to be registered package units.
-- Unit name comparisons are normalized case-insensitively.
-- A registered unit cannot be deleted while used as a product base unit or package conversion; user receives an explanation instead.
-- Duplicate unit registration is checked case-insensitively.
-- Existing product/catalog data is preserved; no reset or migration that changes stock quantities.
+- Corrected the Open Food Facts image URL barcode path format to 3/3/3/remainder.
+- Corrected the barcode validation regex in the POS image fallback. The previous escaped regex did not recognize numeric barcodes, so the fallback image URL was never generated.
+- Existing saved product images remain preferred. If a saved image URL fails, the POS card retries the corrected catalog fallback before showing the no-image placeholder.
+- No product, category, stock, transaction, or unit data is reset or modified.
