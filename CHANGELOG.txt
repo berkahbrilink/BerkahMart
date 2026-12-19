@@ -1,9 +1,7 @@
-BERKAH MART v0.9.14 — RESET DATABASE FIX
+BERKAH MART v0.9.15
 
-- Corrected IndexedDB name to berkah_mart_local_db (the application's actual database).
-- Reset is awaited before asynchronous catalog hydration, preventing old IndexedDB products
-  from being merged back into the newly empty catalog.
-- Clears products, categories, registered units, sales, voided sales, BRILink history,
-  stock movement history, and recovery snapshots one time.
-- Preserves store identity, application settings, and all application features.
-- Barcode reference data remains lookup-only; it does not auto-create store products.
+- Corrected visible footer version label to v0.9.15.
+- Removed the misleading empty "Umum (0)" product category group.
+- Shows a clear empty-catalog message when there are no products/categories.
+- Based directly on the uploaded BerkahMart-main repository index.html.
+- No data reset or changes to application storage are performed in this update.
