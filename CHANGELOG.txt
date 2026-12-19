@@ -1,49 +1,15 @@
-BERKAH MART v0.8.7 — IMPLEMENTASI 6 KELOMPOK PERBAIKAN
+BERKAH MART v0.9.0 — Remaining Fixes Batch
 
-File yang diganti:
-- index.html
+Implemented:
+- Harga grosir tetap dihitung sebagai harga per pcs berdasarkan total qty satuan dasar.
+- Harga dingin kini dapat diatur juga untuk setiap satuan kemasan; prioritas harga kemasan khusus, lalu harga dingin dasar, lalu harga normal/tier.
+- Form retur dan penyesuaian stok memakai modal aplikasi, pemilihan produk via pencarian nama/barcode/kode, validasi jumlah, lokasi, dan alasan.
+- Notifikasi alert() dialihkan ke toast internal aplikasi agar tidak membuka dialog browser.
+- Transfer multi-produk menampilkan notifikasi internal dan validasi kuantitas.
+- Menambahkan toast responsif untuk layar kecil dan besar.
 
-Perubahan:
-1. Multi-satuan dan konversi stok
-   - Admin dapat menambahkan satuan jual khusus pada produk.
-   - Setiap satuan memiliki faktor konversi ke satuan dasar dan harga kemasan.
-   - POS menampilkan pilihan satuan saat produk memiliki lebih dari satu satuan jual.
-   - Stok divalidasi dan dikurangi dalam satuan dasar, bukan jumlah kemasan.
-2. Harga bertingkat dan harga kemasan
-   - Admin dapat menambahkan aturan minimum kuantitas dan harga per satuan dasar.
-   - Harga kemasan eksplisit diprioritaskan atas harga tier.
-   - Harga dingin dapat diatur terpisah dari harga biasa.
-3. Produk dingin dan suhu biasa
-   - POS menyediakan pilihan Dingin bila harga dingin diatur.
-   - Keduanya memakai stok toko yang sama.
-4. Gudang/Toko
-   - Transfer multi-produk menerima beberapa baris KODE=JUMLAH.
-   - Validasi seluruh baris dilakukan sebelum perubahan disimpan.
-   - Tersedia retur ke Gudang atau Toko dan penyesuaian stok dengan alasan.
-   - Penjualan tetap mengurangi stok Toko.
-5. Barcode dan foto
-   - Mempertahankan pencarian barcode multi-sumber yang sudah ada (katalog barcode, Open Food Facts, Open Beauty Facts, Open Products Facts, Open Pet Food Facts).
-   - Barcode duplikat dicegah pada penyimpanan produk.
-   - Foto manual disimpan sebagai data lokal; foto dari sumber eksternal di-cache sebagai data lokal bila server mengizinkan CORS.
-   - Foto yang tidak ditemukan tidak diganti dengan gambar produk yang tidak cocok.
-6. Perlindungan alur POS
-   - Scan tetap diarahkan ke keranjang kasir, dengan deduplikasi scan yang telah tersedia.
-   - Validasi stok menggabungkan kuantitas seluruh baris keranjang untuk produk yang sama agar tidak oversell melalui pilihan satuan berbeda.
-   - Data transaksi menyimpan satuan, faktor konversi, kondisi dingin, dan kuantitas dasar agar pembatalan transaksi dapat mengembalikan jumlah yang benar.
-
-Migrasi data:
-- Produk lama tetap menggunakan satuan dan harga yang sudah tersimpan.
-- Produk lama tanpa unitRules/tierRules/coldPrice tetap berperilaku seperti sebelumnya.
-- Data stok Gudang/Toko dan riwayat transaksi tidak dihapus.
-
-Cara memasang:
-1. Backup data aplikasi terlebih dahulu.
-2. Ekstrak ZIP.
-3. Ganti hanya index.html pada root GitHub Pages.
-4. Jangan mengganti file lain yang tidak ada di ZIP.
-5. Buka ulang aplikasi dan uji produk contoh sebelum operasional.
-
-Catatan operasional:
-- Ketersediaan metadata dan foto katalog bergantung pada produk yang ada di sumber eksternal. Tidak ada layanan katalog yang menjamin seluruh barcode Indonesia.
-- Foto eksternal hanya dapat disimpan offline bila server sumber mengizinkan pengambilan lintas-origin (CORS). Foto yang diunggah manual tersimpan lokal.
-- QRIS dinamis bukan bagian dari enam kelompok ini; memerlukan akun dan kredensial penyedia pembayaran.
+Catatan teknis:
+- Konfirmasi sinkron browser masih digunakan pada beberapa alur lama yang membutuhkan keputusan sinkron (mis. hapus, impor, pembatalan transaksi, pemulihan backup, dan konfirmasi transfer). Perlu migrasi terpisah ke dialog asynchronous agar 100% bebas native confirm.
+- QRIS dinamis memerlukan integrasi penyedia dan kredensial merchant.
+- Pencarian katalog eksternal dan foto tergantung ketersediaan sumber serta CORS.
+- Belum dilakukan uji perangkat fisik.
