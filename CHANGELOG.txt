@@ -1,7 +1,6 @@
-BERKAH MART v0.9.21 — UNIT OPTIONS AND THEME FIX
+BERKAH MART v0.9.22 — PACKAGE BARCODE CAMERA SCANNER
 
-- Base stock unit options are deduplicated case-insensitively (e.g. Pcs and pcs become one choice).
-- Package units such as Box, Dus, Pack, Slop remain package conversions and are excluded from the base-stock-unit selector.
-- Unit conversion selectors also deduplicate case-insensitively.
-- Product editor controls are forced to the application's light color palette instead of inheriting Android/browser dark form styling.
-- Preserves the v0.9.20 multiple-barcode-per-product / single-stock functionality.
+- Added a dedicated Scan Kamera button beside every package barcode field.
+- Each scanner writes only to its own package barcode field; it does not overwrite the product's main barcode.
+- Camera stream stops automatically after a successful scan or when saving the product.
+- Preserves one product / one base stock with package conversion factors and existing features.
