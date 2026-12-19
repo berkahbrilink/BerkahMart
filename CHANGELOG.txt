@@ -1,13 +1,10 @@
-BERKAH MART v0.9.5 — STOCK DATA RECOVERY
+BERKAH MART v0.9.8 - Unit-based stock deduction
 
-Perbaikan:
-- Startup tidak lagi menganggap array produk IndexedDB kosong sebagai katalog yang sah untuk menggantikan katalog localStorage.
-- Menggabungkan katalog IndexedDB dan localStorage berdasarkan ID/barcode agar produk yang hanya ada di salah satu penyimpanan tetap dipertahankan.
-- Normalisasi stok lama mendukung field stock, stockStore/storeStock/stockToko, serta stockWarehouse/warehouseStock/stockGudang.
-- Menyimpan snapshot pemulihan katalog lokal sebelum menulis hasil rekonsiliasi.
-- Memperbarui versi aplikasi dan versi backup ke 0.9.5.
+- Stock availability is now checked against the combined base-unit quantity reserved across all cart rows for the same product.
+- Adding different package/unit choices for one product can no longer bypass available store stock.
+- Increasing cart quantity uses the same combined base-unit validation.
+- Checkout revalidates aggregate required base quantity per product before committing the sale.
+- Sale stock deduction uses qty × conversion factor (baseQty), preserving base-unit stock accounting.
+- Invalid or non-positive unit conversion factors are rejected.
 
-PENTING:
-- Patch ini tidak membuat angka stok yang sudah benar-benar terhapus dari kedua penyimpanan.
-- Jika dua penyimpanan menyimpan angka stok yang berbeda, proses rekonsiliasi mempertahankan nilai terbesar agar data non-nol tidak langsung tertimpa; periksa stok fisik sebelum transaksi operasional.
-- Jangan hapus data situs/IndexedDB. Ekspor backup setelah daftar produk berhasil muncul.
+Installation: back up local data, then replace only index.html. Do not clear browser storage.
