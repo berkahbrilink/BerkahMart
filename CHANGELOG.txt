@@ -1,9 +1,8 @@
-BERKAH MART v0.9.17 — RECEIPT, PRODUCT IMAGE & UNIT FIXES
+BERKAH MART v0.9.18 — STOCK HISTORY, PACKAGE CONVERSION & PHOTO FALLBACK
 
-- After a successful checkout, the app remains on Kasir and opens the saved transaction receipt preview with print action.
-- Receipt lines now include the selected sales unit and converted base-unit quantity.
-- POS product cards render the saved product image with lazy loading and a clear fallback if the image URL cannot load.
-- Base product unit and package conversion unit choices use registered units from Settings > Kelola satuan.
-- Package conversion rows now label each field explicitly: package unit, quantity per package in base units, regular price, optional cold price.
-- Improved resilience against malformed registered-unit local storage data.
-- Existing products, transactions, categories, and settings are preserved. No data reset.
+- Added per-movement cancellation for supplier receipts, warehouse-to-store and store-to-warehouse transfers, and customer returns. Reverses stock before removing movement history.
+- Added delete-history-only and clear-all-history actions. These remove audit rows only and do not change stock; UI distinguishes this from cancellation.
+- Unsupported movement types and deleted products are not silently reversed; manual adjustment is required.
+- Selecting a package-like unit name (box/dus/karton/pack/slop/renteng/ikat/lusin/gross) automatically creates an editable conversion row so quantity per base unit must be entered.
+- Product cards use the saved image first, then a barcode-based Open Food Facts image path as fallback.
+- No local product, transaction, or stock data is intentionally reset.
