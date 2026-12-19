@@ -1,8 +1,8 @@
-BERKAH MART v0.9.27 — PRODUCT PHOTO PERSISTENCE
+BERKAH MART v0.9.28 — ONE-TIME DATA RESET & SETTINGS LAYOUT
 
-- Fixed the barcode catalog image handoff: images loaded asynchronously into the product form are now stored in the form's own persisted-image state.
-- Saving a product now carries that catalog image into the product record even when no image file was manually selected.
-- Existing saved images remain preloaded when editing a product.
-- Explicitly removing a photo clears the persisted-image state so a removed image cannot be saved back accidentally.
-- Product images continue to be stored with the product record in the local IndexedDB catalog, so the same image can be rendered in Product and Cashier views and remain available offline when it has been cached successfully.
-- Existing products, stock, categories, units, sales, and settings are preserved.
+- This release performs the requested one-time reset automatically on first launch; it does NOT add a Reset Data button or a new reset feature in Settings.
+- Clears products/barcodes, categories, registered units, store and warehouse stock contained in product records, sales, voided/cancelled sales, BRILink transactions, and stock movement history.
+- Clears the local IndexedDB product catalog and product recovery snapshots to prevent old products from reappearing.
+- Preserves application features, store identity, application settings, scanner functionality, and barcode reference database.
+- Reset runs once per browser installation for this release using a new version marker.
+- Compacts the Manage Units layout; retains the existing product-photo behavior.
