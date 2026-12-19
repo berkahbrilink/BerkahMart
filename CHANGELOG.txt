@@ -1,6 +1,8 @@
-BERKAH MART v0.9.25 — PRODUCT IMAGE DISPLAY FIX
+BERKAH MART v0.9.27 — PRODUCT PHOTO PERSISTENCE
 
-- Corrected the Open Food Facts image URL barcode path format to 3/3/3/remainder.
-- Corrected the barcode validation regex in the POS image fallback. The previous escaped regex did not recognize numeric barcodes, so the fallback image URL was never generated.
-- Existing saved product images remain preferred. If a saved image URL fails, the POS card retries the corrected catalog fallback before showing the no-image placeholder.
-- No product, category, stock, transaction, or unit data is reset or modified.
+- Fixed the barcode catalog image handoff: images loaded asynchronously into the product form are now stored in the form's own persisted-image state.
+- Saving a product now carries that catalog image into the product record even when no image file was manually selected.
+- Existing saved images remain preloaded when editing a product.
+- Explicitly removing a photo clears the persisted-image state so a removed image cannot be saved back accidentally.
+- Product images continue to be stored with the product record in the local IndexedDB catalog, so the same image can be rendered in Product and Cashier views and remain available offline when it has been cached successfully.
+- Existing products, stock, categories, units, sales, and settings are preserved.
