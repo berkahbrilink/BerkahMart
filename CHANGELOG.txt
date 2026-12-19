@@ -1,6 +1,7 @@
-BERKAH MART v0.9.29 — FIX BASE UNIT DEFAULT
+BERKAH MART v0.9.31 — PRODUCT FORM THEME
 
-- PCS is always available as the built-in stock base unit, even after the one-time trial data reset clears custom registered units.
-- PCS is automatically selected for new products unless the user chooses another registered base unit.
-- The base-unit selector no longer shows an empty “choose registered unit” placeholder when PCS is available.
-- Custom registered units remain available and manageable; package units remain configured separately with conversion factors.
+- Styled product editor form controls to match BERKAH MART's white, blue, and soft-gray theme.
+- Forced light color scheme for the product editor controls so Android/browser controls do not default to dark styling where supported.
+- Added consistent select arrow, spacing, borders, focus state, and unit-row styling.
+- No product, stock, transaction, or settings data is reset.
+Note: the Android operating system may still control the opened native option popup on some browser versions; the closed select and form controls are themed by the app.
