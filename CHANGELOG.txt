@@ -1,7 +1,6 @@
-BERKAH MART v0.9.31 — PRODUCT FORM THEME
+BERKAH MART v0.9.32
 
-- Styled product editor form controls to match BERKAH MART's white, blue, and soft-gray theme.
-- Forced light color scheme for the product editor controls so Android/browser controls do not default to dark styling where supported.
-- Added consistent select arrow, spacing, borders, focus state, and unit-row styling.
-- No product, stock, transaction, or settings data is reset.
-Note: the Android operating system may still control the opened native option popup on some browser versions; the closed select and form controls are themed by the app.
+- Corrected the application version shown in the browser title, application metadata, and sidebar footer to v0.9.32.
+- Kept product-editor closed select controls aligned with the application's light blue/white palette.
+- No store data, products, stock, transactions, or settings are reset.
+Important: Android's native opened select-option popup is rendered by the operating system/browser. CSS cannot guarantee its colors; a fully themed popup requires replacing the native select with an in-app custom dropdown, which is not included in this version.
