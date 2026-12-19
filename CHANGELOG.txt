@@ -1,8 +1,7 @@
-BERKAH MART v0.9.18 — STOCK HISTORY, PACKAGE CONVERSION & PHOTO FALLBACK
+BERKAH MART v0.9.21 — UNIT OPTIONS AND THEME FIX
 
-- Added per-movement cancellation for supplier receipts, warehouse-to-store and store-to-warehouse transfers, and customer returns. Reverses stock before removing movement history.
-- Added delete-history-only and clear-all-history actions. These remove audit rows only and do not change stock; UI distinguishes this from cancellation.
-- Unsupported movement types and deleted products are not silently reversed; manual adjustment is required.
-- Selecting a package-like unit name (box/dus/karton/pack/slop/renteng/ikat/lusin/gross) automatically creates an editable conversion row so quantity per base unit must be entered.
-- Product cards use the saved image first, then a barcode-based Open Food Facts image path as fallback.
-- No local product, transaction, or stock data is intentionally reset.
+- Base stock unit options are deduplicated case-insensitively (e.g. Pcs and pcs become one choice).
+- Package units such as Box, Dus, Pack, Slop remain package conversions and are excluded from the base-stock-unit selector.
+- Unit conversion selectors also deduplicate case-insensitively.
+- Product editor controls are forced to the application's light color palette instead of inheriting Android/browser dark form styling.
+- Preserves the v0.9.20 multiple-barcode-per-product / single-stock functionality.
