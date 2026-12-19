@@ -1,8 +1,6 @@
-BERKAH MART v0.9.28 — ONE-TIME DATA RESET & SETTINGS LAYOUT
+BERKAH MART v0.9.29 — FIX BASE UNIT DEFAULT
 
-- This release performs the requested one-time reset automatically on first launch; it does NOT add a Reset Data button or a new reset feature in Settings.
-- Clears products/barcodes, categories, registered units, store and warehouse stock contained in product records, sales, voided/cancelled sales, BRILink transactions, and stock movement history.
-- Clears the local IndexedDB product catalog and product recovery snapshots to prevent old products from reappearing.
-- Preserves application features, store identity, application settings, scanner functionality, and barcode reference database.
-- Reset runs once per browser installation for this release using a new version marker.
-- Compacts the Manage Units layout; retains the existing product-photo behavior.
+- PCS is always available as the built-in stock base unit, even after the one-time trial data reset clears custom registered units.
+- PCS is automatically selected for new products unless the user chooses another registered base unit.
+- The base-unit selector no longer shows an empty “choose registered unit” placeholder when PCS is available.
+- Custom registered units remain available and manageable; package units remain configured separately with conversion factors.
