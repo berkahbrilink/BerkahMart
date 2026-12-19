@@ -1,9 +1,12 @@
-BERKAH MART v0.9.11 — Product Form Clarity
+BERKAH MART v0.9.13 — FULL TRIAL RESET (OPTION B)
 
-- Merapikan form konversi satuan dengan label kolom yang jelas dan layout responsif.
-- Pilihan satuan kemasan menggunakan daftar satuan terdaftar yang sama dengan satuan produk; satuan khusus tetap dapat ditambahkan.
-- Menjelaskan faktor isi kemasan sebagai jumlah satuan dasar.
-- Memperjelas aturan harga grosir: minimal pembelian dan harga per satuan dasar.
-- Kolom harga grosir kosong jika belum diisi, bukan menampilkan angka 0 yang membingungkan.
-- Mencegah penyimpanan aturan satuan/grosir yang belum lengkap atau harga Rp0.
-- Mempertahankan aturan satuan lama yang namanya belum ada dalam daftar agar tidak hilang saat diedit.
+- One-time reset of operational trial data: products, categories, registered units,
+  store sales, voided sales, BRILink transactions, and stock movement history.
+- Preserves store identity/settings and all application features.
+- Clears IndexedDB product catalog as well as localStorage catalog.
+- Barcode reference catalogue remains available for lookup but no longer auto-creates
+  store products. Products must be added manually.
+- Reset runs once using bm_full_trial_reset_v0913 marker, not on every app launch.
+
+Important: Option B intentionally clears operational records. Export a backup first if
+any previous records may be needed. Store identity and application configuration remain.
