@@ -1,12 +1,9 @@
-BERKAH MART v0.9.13 — FULL TRIAL RESET (OPTION B)
+BERKAH MART v0.9.14 — RESET DATABASE FIX
 
-- One-time reset of operational trial data: products, categories, registered units,
-  store sales, voided sales, BRILink transactions, and stock movement history.
-- Preserves store identity/settings and all application features.
-- Clears IndexedDB product catalog as well as localStorage catalog.
-- Barcode reference catalogue remains available for lookup but no longer auto-creates
-  store products. Products must be added manually.
-- Reset runs once using bm_full_trial_reset_v0913 marker, not on every app launch.
-
-Important: Option B intentionally clears operational records. Export a backup first if
-any previous records may be needed. Store identity and application configuration remain.
+- Corrected IndexedDB name to berkah_mart_local_db (the application's actual database).
+- Reset is awaited before asynchronous catalog hydration, preventing old IndexedDB products
+  from being merged back into the newly empty catalog.
+- Clears products, categories, registered units, sales, voided sales, BRILink history,
+  stock movement history, and recovery snapshots one time.
+- Preserves store identity, application settings, and all application features.
+- Barcode reference data remains lookup-only; it does not auto-create store products.
