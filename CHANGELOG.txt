@@ -1,7 +1,10 @@
-BERKAH MART v0.9.15
+BERKAH MART v0.9.16 — FORM & SCANNER POLISH
 
-- Corrected visible footer version label to v0.9.15.
-- Removed the misleading empty "Umum (0)" product category group.
-- Shows a clear empty-catalog message when there are no products/categories.
-- Based directly on the uploaded BerkahMart-main repository index.html.
-- No data reset or changes to application storage are performed in this update.
+- Rebuilt product form unit conversion layout as a full-width section with responsive rows.
+- Removed confusing custom unit free-text option from package rules.
+- Package unit choices now come from Settings > Kelola satuan; existing saved unit names remain selectable.
+- Added explicit empty-state guidance when no package units are registered.
+- Clarified the location to add/remove units: Settings > Kelola satuan.
+- Reduced camera capture resolution/frame rate for lower processing overhead.
+- Prioritized a centered, enlarged crop for small snack barcode detection, with periodic full-frame fallback.
+- No data reset; existing catalog, transactions, and settings are preserved.
