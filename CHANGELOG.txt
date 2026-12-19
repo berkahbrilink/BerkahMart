@@ -1,15 +1,11 @@
-BERKAH MART v0.9.0 — Remaining Fixes Batch
+BERKAH MART v0.9.2 — Integrated maintenance update
 
-Implemented:
-- Harga grosir tetap dihitung sebagai harga per pcs berdasarkan total qty satuan dasar.
-- Harga dingin kini dapat diatur juga untuk setiap satuan kemasan; prioritas harga kemasan khusus, lalu harga dingin dasar, lalu harga normal/tier.
-- Form retur dan penyesuaian stok memakai modal aplikasi, pemilihan produk via pencarian nama/barcode/kode, validasi jumlah, lokasi, dan alasan.
-- Notifikasi alert() dialihkan ke toast internal aplikasi agar tidak membuka dialog browser.
-- Transfer multi-produk menampilkan notifikasi internal dan validasi kuantitas.
-- Menambahkan toast responsif untuk layar kecil dan besar.
+- Added in-app confirmation modal for product deletion, stock batch transfer, CSV/XLSX import, transaction cancellation, bulk transaction reversal, and backup restore.
+- Extended Rupiah formatting to cold-condition price and unit/package + wholesale price inputs; strips leading zeroes while typing.
+- Improved stock rendering resilience: normalizes legacy stock fields in memory, restores missing categories, displays category product counts and location stock summaries.
+- Corrected stock category counts and import updates to the Toko stock field while preserving Gudang stock.
+- Updated visible application and backup version to 0.9.2.
 
-Catatan teknis:
-- Konfirmasi sinkron browser masih digunakan pada beberapa alur lama yang membutuhkan keputusan sinkron (mis. hapus, impor, pembatalan transaksi, pemulihan backup, dan konfirmasi transfer). Perlu migrasi terpisah ke dialog asynchronous agar 100% bebas native confirm.
-- QRIS dinamis memerlukan integrasi penyedia dan kredensial merchant.
-- Pencarian katalog eksternal dan foto tergantung ketersediaan sumber serta CORS.
-- Belum dilakukan uji perangkat fisik.
+Important: This update does not delete or reset browser storage. Back up data before deployment. After replacing index.html on GitHub Pages, reload the site with a hard refresh. Existing data remains in the same browser origin; do not clear site data.
+
+QRIS dynamic payment remains intentionally deferred until merchant/provider credentials are available.
