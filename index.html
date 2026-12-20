@@ -484,19 +484,74 @@ let lastResolvedBarcode='',lastResolvedAt=0,scanResolveBusy=false;async function
 el('barcodeInput').addEventListener('keydown',async e=>{if(e.key==='Enter'){e.preventDefault();let code=e.target.value.trim();if(!code)return;e.target.value='';await resolveScannedBarcode(code);e.target.focus()}});
 el('barcodeInput').addEventListener('focus',()=>{el('barcodeInput').placeholder='Siap menerima scan USB/Bluetooth atau ketik kode…'});
 el('barcodeInput').addEventListener('blur',()=>{el('barcodeInput').placeholder='Arahkan scanner ke sini atau ketik kode'});
-let scanStream=null,scanTimer=null,scanBusy=false,scanLastNoRead=0;
-el('scanInfo').onclick=()=>{unlockScannerAudio();if(!('BarcodeDetector'in window)||!navigator.mediaDevices?.getUserMedia){alert('Browser ini belum mendukung scan barcode kamera. Perbarui Chrome. Scanner fisik USB/Bluetooth tetap bisa digunakan melalui kolom barcode.');return;}
- modal(`<h2>Scan barcode dengan kamera</h2><div style="position:relative"><video id="scanVideo" autoplay playsinline muted style="display:block;width:100%;height:300px;object-fit:contain;border-radius:12px;background:#101820"></video><div style="position:absolute;left:12%;right:12%;top:35%;height:30%;border:3px solid #20c878;border-radius:10px;pointer-events:none;box-shadow:0 0 0 999px #0002"></div></div><p id="scanStatus" class="muted">Memulai kamera…</p><p class="muted">Letakkan barcode mendatar di dalam kotak hijau. Dekatkan kamera, hindari pantulan cahaya, dan tunggu fokus.</p><div class="modalactions"><button class="btn gray" id="stopScan">Tutup kamera</button></div>`);
- startCameraScan();el('stopScan').onclick=stopCameraScan;};
+let scanStream=null,scanTimer=null,scanBusy=false,scanLastNoRead=0,scanRotation=0,scanZoom=1,scanDetector=null,scanCanvas=null,scanCtx=null;
+el('scanInfo').onclick=()=>{unlockScannerAudio();if(!('BarcodeDetector'in window)||!navigator.mediaDevices?.getUserMedia){alert('Browser ini belum mendukung scan kamera. Perbarui Chrome atau gunakan scanner fisik USB/Bluetooth.');return;}
+ modal(`<h2>Scan barcode dengan kamera</h2>
+ <div class="bm-scan-stage" style="position:relative;width:100%;overflow:hidden;border-radius:14px;background:#07111f">
+ <video id="scanVideo" autoplay playsinline muted style="display:block;width:100%;height:min(42vh,360px);object-fit:contain;background:#07111f"></video>
+ <div style="position:absolute;left:7%;right:7%;top:34%;height:32%;border:2px solid #20c878;border-radius:10px;pointer-events:none;box-shadow:0 0 0 999px #0002"></div>
+ <div style="position:absolute;left:12px;bottom:10px;padding:5px 9px;border-radius:7px;background:#0009;color:#fff;font-size:12px">Arahkan garis barcode ke area hijau</div></div>
+ <p id="scanStatus" class="muted" aria-live="polite">Memulai kamera…</p>
+ <div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+ <button class="btn light" id="scanZoomOut" type="button">− Zoom</button><button class="btn light" id="scanZoomIn" type="button">+ Zoom</button><button class="btn light" id="scanRotate" type="button">↻ Putar 90°</button>
+ </div>
+ <p class="muted" style="font-size:12px">Tips: dekatkan kamera perlahan, pastikan seluruh garis barcode terlihat, tahan stabil, dan gunakan tombol zoom untuk barcode kecil. Kamera akan mencoba membaca barcode dalam beberapa arah secara otomatis.</p>
+ <div class="modalactions"><button class="btn gray" id="stopScan">Tutup kamera</button></div>`);
+ startCameraScan();
+ el('stopScan').onclick=()=>{stopCameraScan();closeModal()};
+ el('scanZoomIn').onclick=()=>setScanZoom(1.25);
+ el('scanZoomOut').onclick=()=>setScanZoom(0.8);
+ el('scanRotate').onclick=()=>{scanRotation=(scanRotation+90)%360;const s=el('scanStatus');if(s)s.textContent='Arah pemindaian manual: '+scanRotation+'°. Sistem tetap mencoba arah lain.'};
+};
+async function setScanZoom(multiplier){
+ if(!scanStream)return;
+ const track=scanStream.getVideoTracks()[0],caps=track.getCapabilities?.()||{};
+ if(!caps.zoom){const s=el('scanStatus');if(s)s.textContent='Zoom optik tidak tersedia di kamera ini. Dekatkan ponsel perlahan.';return}
+ const min=Number(caps.zoom.min||1),max=Number(caps.zoom.max||1);
+ scanZoom=Math.min(max,Math.max(min,scanZoom*multiplier));
+ try{await track.applyConstraints({advanced:[{zoom:scanZoom}]});const s=el('scanStatus');if(s)s.textContent='Zoom kamera: '+scanZoom.toFixed(1)+'×';}catch(e){}
+}
 async function startCameraScan(){try{
- scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
- let v=el('scanVideo');v.srcObject=scanStream;await v.play();
- const track=scanStream.getVideoTracks()[0];try{const caps=track.getCapabilities?.();if(caps?.focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]});if(caps?.zoom){const z=Math.min(caps.zoom.max,Math.max(caps.zoom.min,1.5));await track.applyConstraints({advanced:[{zoom:z}]})}}catch(e){}
- let supported=await BarcodeDetector.getSupportedFormats();let allFormats=['aztec','codabar','code_39','code_93','code_128','data_matrix','ean_13','ean_8','itf','pdf417','qr_code','upc_a','upc_e'];let formats=allFormats.filter(x=>supported.includes(x));if(!formats.length)throw new Error('Format barcode tidak didukung browser.');
- let detector=new BarcodeDetector({formats});let status=el('scanStatus');if(status)status.textContent='Kamera aktif. Mencari barcode…';
- scanTimer=setInterval(async()=>{if(scanBusy||v.readyState<2)return;scanBusy=true;try{let codes=await detector.detect(v);if(codes.length){let code=String(codes[0].rawValue||'').trim(),format=String(codes[0].format||'unknown');if(code){if(status)status.textContent='Kode terbaca ('+format+'): '+code;stopCameraScan();closeModal();if(/^\d{8,14}$/.test(code)){await resolveScannedBarcode(code)}else{alert('Kode '+format.toUpperCase()+' berhasil dibaca, tetapi isinya bukan GTIN/barcode produk angka.\n\nHasil: '+code+'\n\nKode ini tidak otomatis menjadi produk kasir. Tambahkan produk dengan barcode retail yang sesuai.')}}}else if(status&&Date.now()-scanLastNoRead>1800){scanLastNoRead=Date.now();status.textContent='Belum terbaca. Posisikan barcode lurus di kotak hijau dan kurangi pantulan.'}}catch(e){if(status)status.textContent='Pembacaan terganggu. Stabilkan kamera dan coba lagi.'}finally{scanBusy=false}},120);
+ scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false});
+ const v=el('scanVideo');v.srcObject=scanStream;v.setAttribute('playsinline','');v.muted=true;await v.play();
+ const track=scanStream.getVideoTracks()[0];
+ try{const caps=track.getCapabilities?.()||{};const advanced=[];if(caps.focusMode?.includes('continuous'))advanced.push({focusMode:'continuous'});if(caps.exposureMode?.includes('continuous'))advanced.push({exposureMode:'continuous'});if(caps.whiteBalanceMode?.includes('continuous'))advanced.push({whiteBalanceMode:'continuous'});if(caps.zoom){scanZoom=Math.min(caps.zoom.max,Math.max(caps.zoom.min,1.25));advanced.push({zoom:scanZoom})}if(advanced.length)await track.applyConstraints({advanced})}catch(e){}
+ const supported=await BarcodeDetector.getSupportedFormats(),allFormats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar','qr_code','data_matrix'];
+ const formats=allFormats.filter(x=>supported.includes(x));if(!formats.length)throw new Error('Format barcode tidak didukung browser.');
+ scanDetector=new BarcodeDetector({formats});scanCanvas=document.createElement('canvas');scanCtx=scanCanvas.getContext('2d',{willReadFrequently:true});
+ const status=el('scanStatus');if(status)status.textContent='Kamera aktif. Fokus otomatis dan pembacaan multi-arah berjalan…';
+ scanTimer=setInterval(async()=>{
+  if(scanBusy||!v||v.readyState<2||!v.videoWidth)return;scanBusy=true;
+  try{
+   const w=v.videoWidth,h=v.videoHeight;
+   // Prioritaskan area tengah yang lebih besar, kemudian seluruh frame.
+   const sw=Math.round(w*.88),sh=Math.round(h*.78),sx=Math.round((w-sw)/2),sy=Math.round((h-sh)/2);
+   const orientations=[scanRotation,(scanRotation+180)%360,(scanRotation+90)%360,(scanRotation+270)%360,0];
+   const seen=new Set();let found=[];
+   for(const angle of orientations){
+    if(seen.has(angle))continue;seen.add(angle);
+    const useCrop=angle===scanRotation||angle===(scanRotation+180)%360;
+    const cw=useCrop?sw:w,ch=useCrop?sh:h,cx=useCrop?sx:0,cy=useCrop?sy:0;
+    const outW=(angle===90||angle===270)?ch:cw,outH=(angle===90||angle===270)?cw:ch;
+    scanCanvas.width=outW;scanCanvas.height=outH;
+    scanCtx.save();scanCtx.translate(outW/2,outH/2);scanCtx.rotate(angle*Math.PI/180);
+    scanCtx.drawImage(v,cx,cy,cw,ch,-cw/2,-ch/2,cw,ch);scanCtx.restore();
+    found=await scanDetector.detect(scanCanvas);
+    if(found.length)break;
+   }
+   if(found.length){
+    const hit=found.sort((a,b)=>String(b.rawValue||'').length-String(a.rawValue||'').length)[0];
+    const code=String(hit.rawValue||'').trim(),format=String(hit.format||'unknown');
+    if(code){if(status)status.textContent='✓ Barcode terbaca ('+format+'): '+code;stopCameraScan();closeModal();
+     if(/^\d{8,14}$/.test(code))await resolveScannedBarcode(code);
+     else alert('Kode '+format.toUpperCase()+' terbaca, tetapi bukan barcode retail angka.\\n\\nHasil: '+code);
+    }
+   }else if(status&&Date.now()-scanLastNoRead>1600){scanLastNoRead=Date.now();status.textContent='Belum terbaca. Coba tombol putar/zoom, dekatkan barcode, dan hindari pantulan.'}
+  }catch(e){if(status)status.textContent='Pembacaan terganggu. Stabilkan kamera atau ubah arah barcode.'}
+  finally{scanBusy=false}
+ },180);
  }catch(e){alert('Kamera tidak dapat digunakan: '+(e.message||'periksa izin kamera dan gunakan alamat HTTPS.'));stopCameraScan();closeModal();}}
-function stopCameraScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+function stopCameraScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;scanDetector=null;scanCanvas=null;scanCtx=null;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;scanBusy=false;}
 function showToast(message,type='success'){if(type==='success'){let host=document.getElementById('bmSuccessOverlay');if(!host){host=document.createElement('div');host.id='bmSuccessOverlay';host.innerHTML='<div class="bm-success-card"><div class="bm-success-mark">✓</div><b id="bmSuccessText"></b></div>';document.body.appendChild(host)}host.querySelector('#bmSuccessText').textContent=String(message||'Berhasil');host.classList.add('visible');try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.22);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.23);o.onended=()=>c.close()}catch(e){}setTimeout(()=>host.classList.remove('visible'),1700);return}let host=document.getElementById('bmToastHost');if(!host){host=document.createElement('div');host.id='bmToastHost';document.body.appendChild(host)}const item=document.createElement('div');item.className='bm-toast '+(type||'');item.textContent=String(message||'');host.appendChild(item);requestAnimationFrame(()=>item.classList.add('visible'));setTimeout(()=>{item.classList.remove('visible');setTimeout(()=>item.remove(),250)},3000)}
 window.alert=(message)=>showToast(message,'info');
 function modal(html){el('modalContent').innerHTML=html;el('modal').classList.remove('product-editor');el('modal').classList.add('show')}function closeModal(){el('modal').classList.remove('show','product-editor','payment-mode')}
@@ -665,6 +720,18 @@ function showReceipt(s){modal(`<h2>Transaksi berhasil</h2><div class="badge">Pem
 
 .product-placeholder{height:112px;display:grid;place-items:center;background:#f8fafc;border:1px dashed #d8e0ea;border-radius:12px;margin:0 0 10px;color:#98a2b3;font-size:12px}
 .product-photo{width:100%;height:112px;object-fit:contain;background:#fff}
+
+/* v0.9.33 — mobile barcode scanner usability */
+#modal:not(.product-editor) .modal{width:min(560px,calc(100vw - 18px));max-height:calc(100dvh - 18px);overflow-y:auto}
+#modal:not(.product-editor) .bm-scan-stage video{max-height:42vh;min-height:210px;touch-action:pan-y}
+#modal:not(.product-editor) #scanStatus{min-height:38px;line-height:1.45}
+#modal:not(.product-editor) #scanZoomIn,#modal:not(.product-editor) #scanZoomOut,#modal:not(.product-editor) #scanRotate{min-height:42px;flex:1 1 28%;font-size:14px}
+@media(max-width:520px){
+ #modal:not(.product-editor) .modal{width:calc(100vw - 12px);padding:13px;max-height:calc(100dvh - 12px);border-radius:16px}
+ #modal:not(.product-editor) .bm-scan-stage video{height:34vh;min-height:220px;max-height:320px}
+ #modal:not(.product-editor) .bm-scan-stage{margin:0 -1px}
+ #modal:not(.product-editor) .modalactions{position:sticky;bottom:-13px;background:#fff;padding:10px 0 2px}
+}
 </style></head><body><div class="receipt">${html}</div><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close()}}
 let selectedManageCategory=categoriesList[0]||'Umum';
 function renderProducts(){if(!products.length&&!categoriesList.length){el('productTable').innerHTML='<div class="empty">Belum ada produk. Tambahkan kategori dan produk pertama untuk memulai.</div>';return}if(!categoriesList.length){el('productTable').innerHTML='<div class="empty">Belum ada kategori. Tambahkan kategori terlebih dahulu.</div>';return}if(!categoriesList.includes(selectedManageCategory))selectedManageCategory=categoriesList[0];let q=(el('manageSearch').value||'').toLowerCase();let list=products.filter(p=>(p.category||'Umum')===selectedManageCategory&&(p.name+' '+p.id+' '+p.category+' '+(p.barcode||'')).toLowerCase().includes(q));let groups=[selectedManageCategory];el('productTable').innerHTML=`<div class="manage-category-tabs">${categoriesList.map(c=>`<button type="button" class="chip ${selectedManageCategory===c?'active':''}" data-manage-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`+groups.map(cat=>`<div class="category-group"><h3>${esc(cat)} <span class="muted">(${list.filter(p=>(p.category||'Umum')===cat).length})</span></h3><table><thead><tr><th>Produk</th><th>Barcode</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead><tbody>${list.filter(p=>(p.category||'Umum')===cat).map(p=>`<tr><td>${p.image?`<img class="product-admin-photo" src="${p.image}" alt="">`:(p.emoji||'📦')} ${esc(p.name)}<small style="display:block;color:#718096">${esc(p.id)}</small></td><td><small>${esc(p.barcode||'Belum ada')}</small></td><td>${money(p.price)}</td><td>${p.unlimited?'<span class="unlimited">Unlimited</span>':p.stock+' '+esc(p.unit||'pcs')}</td><td><button class="btn light" data-edit="${p.id}">Edit</button> <button class="btn red" data-del="${p.id}">Hapus</button></td></tr>`).join('')}</tbody></table></div>`).join('')||'<div class="empty">Produk belum ada.</div>';document.querySelectorAll('[data-manage-cat]').forEach(b=>b.onclick=()=>{selectedManageCategory=b.dataset.manageCat;renderProducts()});document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const target=products.find(p=>p.id===b.dataset.del);if(!target)return;if(await appConfirm('Hapus produk '+target.name+' beserta riwayat pergerakan stok produk ini? Riwayat transaksi penjualan tetap tersimpan.','Hapus produk')){products=products.filter(p=>p.id!==b.dataset.del);stockMovements=stockMovements.filter(m=>String(m.productId)!==String(b.dataset.del));save();renderProducts();renderCategories();renderGrid();renderStock()}});renderCategoryManager()}el('manageSearch').oninput=renderProducts;
