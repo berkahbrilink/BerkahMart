@@ -501,7 +501,7 @@ el('scanInfo').onclick=()=>{unlockScannerAudio();if(!('BarcodeDetector'in window
  el('stopScan').onclick=()=>{stopCameraScan();closeModal()};
  el('scanZoomIn').onclick=()=>setScanZoom(1.25);
  el('scanZoomOut').onclick=()=>setScanZoom(0.8);
- el('scanRotate').onclick=()=>{scanRotation=(scanRotation+90)%360;const s=el('scanStatus');if(s)s.textContent='Arah pemindaian manual: '+scanRotation+'°. Sistem tetap mencoba arah lain.'};
+ el('scanRotate').onclick=()=>{scanRotation=(scanRotation+90)%360;autoOrientationIndex=0;const s=el('scanStatus');if(s)s.textContent='Orientasi awal diubah. Pemindaian semua arah tetap otomatis.'};
 };
 async function setScanZoom(multiplier){
  if(!scanStream)return;
@@ -515,43 +515,63 @@ async function startCameraScan(){try{
  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false});
  const v=el('scanVideo');v.srcObject=scanStream;v.setAttribute('playsinline','');v.muted=true;await v.play();
  const track=scanStream.getVideoTracks()[0];
- try{const caps=track.getCapabilities?.()||{};const advanced=[];if(caps.focusMode?.includes('continuous'))advanced.push({focusMode:'continuous'});if(caps.exposureMode?.includes('continuous'))advanced.push({exposureMode:'continuous'});if(caps.whiteBalanceMode?.includes('continuous'))advanced.push({whiteBalanceMode:'continuous'});if(caps.zoom){scanZoom=Math.min(caps.zoom.max,Math.max(caps.zoom.min,1.25));advanced.push({zoom:scanZoom})}if(advanced.length)await track.applyConstraints({advanced})}catch(e){}
+ try{
+  const caps=track.getCapabilities?.()||{};
+  if(caps.focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
+  if(caps.exposureMode?.includes('continuous'))await track.applyConstraints({advanced:[{exposureMode:'continuous'}]});
+  if(caps.whiteBalanceMode?.includes('continuous'))await track.applyConstraints({advanced:[{whiteBalanceMode:'continuous'}]});
+  if(caps.zoom){scanZoom=Math.min(caps.zoom.max,Math.max(caps.zoom.min,1.35));await track.applyConstraints({advanced:[{zoom:scanZoom}]})}
+ }catch(e){}
  const supported=await BarcodeDetector.getSupportedFormats(),allFormats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar','qr_code','data_matrix'];
  const formats=allFormats.filter(x=>supported.includes(x));if(!formats.length)throw new Error('Format barcode tidak didukung browser.');
  scanDetector=new BarcodeDetector({formats});scanCanvas=document.createElement('canvas');scanCtx=scanCanvas.getContext('2d',{willReadFrequently:true});
- const status=el('scanStatus');if(status)status.textContent='Kamera aktif. Fokus otomatis dan pembacaan multi-arah berjalan…';
- scanTimer=setInterval(async()=>{
-  if(scanBusy||!v||v.readyState<2||!v.videoWidth)return;scanBusy=true;
+ const status=el('scanStatus');if(status)status.textContent='Kamera aktif. Mendeteksi barcode dari semua arah secara otomatis…';
+ let scanFrameCount=0,scanLoopActive=true,autoOrientationIndex=0;
+ const autoAngles=[0,90,180,270];
+ const scanLoop=async()=>{
+  if(!scanLoopActive||!scanStream)return;
+  if(scanBusy||!v||v.readyState<2||!v.videoWidth){scanTimer=setTimeout(scanLoop,80);return}
+  scanBusy=true;
   try{
-   const w=v.videoWidth,h=v.videoHeight;
-   // Prioritaskan area tengah yang lebih besar, kemudian seluruh frame.
-   const sw=Math.round(w*.88),sh=Math.round(h*.78),sx=Math.round((w-sw)/2),sy=Math.round((h-sh)/2);
-   const orientations=[scanRotation,(scanRotation+180)%360,(scanRotation+90)%360,(scanRotation+270)%360,0];
-   const seen=new Set();let found=[];
-   for(const angle of orientations){
-    if(seen.has(angle))continue;seen.add(angle);
-    const useCrop=angle===scanRotation||angle===(scanRotation+180)%360;
-    const cw=useCrop?sw:w,ch=useCrop?sh:h,cx=useCrop?sx:0,cy=useCrop?sy:0;
-    const outW=(angle===90||angle===270)?ch:cw,outH=(angle===90||angle===270)?cw:ch;
+   // Pass 1: native live-video detection for the fastest common case.
+   let found=await scanDetector.detect(v);
+   scanFrameCount++;
+   // Pass 2: automatically rotate the full camera frame. One orientation per
+   // cycle keeps CPU use low while covering all four directions continuously.
+   if(!found.length){
+    const angle=autoAngles[autoOrientationIndex];
+    autoOrientationIndex=(autoOrientationIndex+1)%autoAngles.length;
+    const w=v.videoWidth,h=v.videoHeight;
+    const maxSide=1600,scale=Math.min(1,maxSide/Math.max(w,h));
+    const sw=Math.max(1,Math.round(w*scale)),sh=Math.max(1,Math.round(h*scale));
+    const outW=(angle===90||angle===270)?sh:sw;
+    const outH=(angle===90||angle===270)?sw:sh;
     scanCanvas.width=outW;scanCanvas.height=outH;
     scanCtx.save();scanCtx.translate(outW/2,outH/2);scanCtx.rotate(angle*Math.PI/180);
-    scanCtx.drawImage(v,cx,cy,cw,ch,-cw/2,-ch/2,cw,ch);scanCtx.restore();
+    scanCtx.drawImage(v,0,0,w,h,-sw/2,-sh/2,sw,sh);scanCtx.restore();
     found=await scanDetector.detect(scanCanvas);
-    if(found.length)break;
    }
    if(found.length){
-    const hit=found.sort((a,b)=>String(b.rawValue||'').length-String(a.rawValue||'').length)[0];
-    const code=String(hit.rawValue||'').trim(),format=String(hit.format||'unknown');
-    if(code){if(status)status.textContent='✓ Barcode terbaca ('+format+'): '+code;stopCameraScan();closeModal();
+    const hit=found[0],code=String(hit.rawValue||'').trim(),format=String(hit.format||'unknown');
+    if(code){
+     const status=el('scanStatus');if(status)status.textContent='✓ Barcode terbaca: '+code;
+     scanLoopActive=false;stopCameraScan();closeModal();
      if(/^\d{8,14}$/.test(code))await resolveScannedBarcode(code);
-     else alert('Kode '+format.toUpperCase()+' terbaca, tetapi bukan barcode retail angka.\\n\\nHasil: '+code);
+     else alert('Kode '+format.toUpperCase()+' terbaca, tetapi bukan barcode retail angka.\n\nHasil: '+code);
+     return;
     }
-   }else if(status&&Date.now()-scanLastNoRead>1600){scanLastNoRead=Date.now();status.textContent='Belum terbaca. Coba tombol putar/zoom, dekatkan barcode, dan hindari pantulan.'}
-  }catch(e){if(status)status.textContent='Pembacaan terganggu. Stabilkan kamera atau ubah arah barcode.'}
-  finally{scanBusy=false}
- },180);
+   }else{
+    const status=el('scanStatus');
+    if(status&&Date.now()-scanLastNoRead>1200){scanLastNoRead=Date.now();status.textContent='Mencari barcode otomatis ke segala arah…'}
+   }
+  }catch(e){
+   const status=el('scanStatus');if(status)status.textContent='Kamera aktif. Gerakkan barcode perlahan agar fokus terkunci.';
+  }finally{scanBusy=false}
+  if(scanLoopActive)scanTimer=setTimeout(scanLoop,55);
+ };
+ scanTimer=setTimeout(scanLoop,60);
  }catch(e){alert('Kamera tidak dapat digunakan: '+(e.message||'periksa izin kamera dan gunakan alamat HTTPS.'));stopCameraScan();closeModal();}}
-function stopCameraScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;scanDetector=null;scanCanvas=null;scanCtx=null;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;scanBusy=false;}
+function stopCameraScan(){if(scanTimer){clearTimeout(scanTimer);clearInterval(scanTimer)}scanTimer=null;scanDetector=null;scanCanvas=null;scanCtx=null;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;scanBusy=false;}
 function showToast(message,type='success'){if(type==='success'){let host=document.getElementById('bmSuccessOverlay');if(!host){host=document.createElement('div');host.id='bmSuccessOverlay';host.innerHTML='<div class="bm-success-card"><div class="bm-success-mark">✓</div><b id="bmSuccessText"></b></div>';document.body.appendChild(host)}host.querySelector('#bmSuccessText').textContent=String(message||'Berhasil');host.classList.add('visible');try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.22);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.23);o.onended=()=>c.close()}catch(e){}setTimeout(()=>host.classList.remove('visible'),1700);return}let host=document.getElementById('bmToastHost');if(!host){host=document.createElement('div');host.id='bmToastHost';document.body.appendChild(host)}const item=document.createElement('div');item.className='bm-toast '+(type||'');item.textContent=String(message||'');host.appendChild(item);requestAnimationFrame(()=>item.classList.add('visible'));setTimeout(()=>{item.classList.remove('visible');setTimeout(()=>item.remove(),250)},3000)}
 window.alert=(message)=>showToast(message,'info');
 function modal(html){el('modalContent').innerHTML=html;el('modal').classList.remove('product-editor');el('modal').classList.add('show')}function closeModal(){el('modal').classList.remove('show','product-editor','payment-mode')}
